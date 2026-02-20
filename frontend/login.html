@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Kodbank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+</head>
+
+<body>
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+
+    <div class="container">
+        <h1>Kodbank</h1>
+        <p class="subtitle">Secure Stateless Login</p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required placeholder="yogeshyogi">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="••••••••">
+            </div>
+
+            <button type="submit" id="loginBtn">Login to Vault</button>
+        </form>
+
+        <p class="link-text">New to Kodbank? <a href="register.html">Register here</a></p>
+        <p id="msg" style="text-align: center; margin-top: 1rem;"></p>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('msg');
+            const btn = document.getElementById('loginBtn');
+            msg.textContent = 'Verifying...';
+            btn.disabled = true;
+
+            const data = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const res = await fetch(`${window.API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await res.json();
+                if (res.ok) {
+                    msg.style.color = '#4ade80';
+                    msg.textContent = 'Success! Seeding session...';
+                    localStorage.setItem('username', result.username);
+                    setTimeout(() => window.location.href = 'dashboard.html', 1000);
+                } else {
+                    msg.style.color = '#f87171';
+                    msg.textContent = result.error;
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                msg.style.color = '#f87171';
+                msg.textContent = 'Backend unreachable.';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

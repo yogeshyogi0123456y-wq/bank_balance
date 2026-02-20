@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Kodbank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body>
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+
+    <div class="container dashboard-card">
+        <h1>Dashboard</h1>
+        <p class="subtitle">Welcome back, <span id="userHandle" style="color: #818cf8;">User</span>!</p>
+
+        <div style="margin-top: 2rem;">
+            <button id="checkBalanceBtn" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">Check
+                Balance</button>
+        </div>
+
+        <div id="balanceBox" class="balance-box">
+            <p style="color: var(--text-muted); font-weight: 500;">Your current balance is</p>
+            <div class="balance-amount">₹<span id="balanceValue">0.00</span></div>
+        </div>
+
+        <p class="link-text" style="margin-top: 3rem;"><a href="#" id="logoutLink" style="color: #f87171;">Secure
+                Logout</a></p>
+    </div>
+
+    <script>
+        document.getElementById('userHandle').textContent = localStorage.getItem('username') || 'Guest';
+
+        document.getElementById('checkBalanceBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('checkBalanceBtn');
+            const box = document.getElementById('balanceBox');
+            const val = document.getElementById('balanceValue');
+
+            try {
+                // Fetch with credentials to include the JWT cookie
+                const res = await fetch(`${window.API_BASE}/balance`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include'
+                });
+
+                const result = await res.json();
+                if (res.ok) {
+                    val.textContent = parseFloat(result.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+                    box.style.display = 'block';
+
+                    // Confetti animation
+                    confetti({
+                        particleCount: 150,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#6366f1', '#a855f7', '#4ade80']
+                    });
+                } else {
+                    alert(result.error || 'Authentication failed');
+                    if (res.status === 401 || res.status === 403) {
+                        window.location.href = 'login.html';
+                    }
+                }
+            } catch (err) {
+                alert('Connection error');
+            }
+        });
+
+        document.getElementById('logoutLink').addEventListener('click', async (e) => {
+            e.preventDefault();
+            await fetch(`${window.API_BASE}/logout`, { method: 'POST', credentials: 'include' });
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Kodbank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+</head>
+
+<body>
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+
+    <div class="container">
+        <h1>Kodbank</h1>
+        <p class="subtitle">Join the future of banking.</p>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="uid">UID (Optional)</label>
+                <input type="text" id="uid" placeholder="Leave blank for auto-gen">
+            </div>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required placeholder="yogeshyogi">
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" required placeholder="yogi@kodbank.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone</label>
+                <input type="text" id="phone" placeholder="+91 9876543210">
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <input type="text" value="Customer" disabled>
+            </div>
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p class="link-text">Already have an account? <a href="login.html">Login here</a></p>
+        <p id="msg" style="text-align: center; margin-top: 1rem;"></p>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('msg');
+            msg.textContent = 'Processing...';
+
+            const data = {
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                phone: document.getElementById('phone').value
+            };
+
+            try {
+                const res = await fetch(`${window.API_BASE}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await res.json();
+                if (res.ok) {
+                    msg.style.color = '#4ade80';
+                    msg.textContent = result.message;
+                    setTimeout(() => window.location.href = 'login.html', 1500);
+                } else {
+                    msg.style.color = '#f87171';
+                    msg.textContent = result.error;
+                }
+            } catch (err) {
+                msg.style.color = '#f87171';
+                msg.textContent = 'Connection failed. Is backend running?';
+            }
+        });
+    </script>
+</body>
+
+</html>
